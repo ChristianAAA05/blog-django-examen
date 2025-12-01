@@ -1,0 +1,136 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Posts - Mi Blog{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Búsqueda -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-2">
+                    <div class="col-md-8">
+                        <input type="text" name="q" class="form-control" 
+                               placeholder="Buscar posts..." value="{{ request.GET.q }}">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-1"></i>Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Lista de Posts -->
+        {% if posts %}
+            {% for post in posts %}
+            <article class="card mb-4 post-card">
+                {% if post.imagen %}
+                <img src="{{ post.imagen.url }}" class="card-img-top" alt="{{ post.titulo }}" style="max-height: 300px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body">
+                    <h2 class="card-title h4">
+                        <a href="{% url 'blog:post_detail' post.slug %}" class="text-decoration-none text-dark">
+                            {{ post.titulo }}
+                        </a>
+                    </h2>
+                    
+                    <div class="mb-2">
+                        {% for categoria in post.categorias.all %}
+                        <span class="badge bg-info badge-categoria">{{ categoria.nombre }}</span>
+                        {% endfor %}
+                        {% if post.destacado %}
+                        <span class="badge bg-warning badge-categoria">
+                            <i class="bi bi-star-fill"></i> Destacado
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="card-text text-muted">{{ post.extracto|default:post.contenido|truncatewords:30 }}</p>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="bi bi-person"></i> {{ post.autor.username }}
+                            <span class="ms-2">
+                                <i class="bi bi-calendar"></i> {{ post.publicado|date:"d/m/Y" }}
+                            </span>
+                            <span class="ms-2">
+                                <i class="bi bi-eye"></i> {{ post.visitas }} visitas
+                            </span>
+                        </small>
+                        <a href="{% url 'blog:post_detail' post.slug %}" class="btn btn-sm btn-primary">
+                            Leer más <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+            
+            <!-- Paginación -->
+            {% if is_paginated %}
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="page-item active">
+                        <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+                    
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No hay posts publicados todavía.
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Posts Destacados -->
+        {% if destacados %}
+        <div class="card mb-4">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-star-fill"></i> Posts Destacados</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for post in destacados %}
+                <a href="{% url 'blog:post_detail' post.slug %}" class="list-group-item list-group-item-action">
+                    {{ post.titulo }}
+                    <br><small class="text-muted">{{ post.publicado|date:"d/m/Y" }}</small>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Categorías -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-tags"></i> Categorías</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for categoria in categorias %}
+                <a href="?categoria={{ categoria.slug }}" class="list-group-item list-group-item-action">
+                    {{ categoria.nombre }}
+                    <span class="badge bg-secondary float-end">{{ categoria.posts.count }}</span>
+                </a>
+                {% empty %}
+                <div class="list-group-item text-muted">No hay categorías</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

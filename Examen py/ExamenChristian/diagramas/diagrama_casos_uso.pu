@@ -1,0 +1,64 @@
+@startuml Casos de Uso - Blog
+
+' Actores
+actor "Usuario Anónimo" as Anonimo
+actor "Usuario Registrado" as Usuario
+actor "Administrador" as Admin
+
+' Sistema
+rectangle "Sistema Blog Django" {
+    usecase "Ver lista de posts" as UC1
+    usecase "Ver detalle de post" as UC2
+    usecase "Buscar posts" as UC3
+    usecase "Filtrar por categoría" as UC4
+    usecase "Comentar post" as UC5
+    usecase "Iniciar sesión" as UC6
+    usecase "Crear post" as UC7
+    usecase "Editar post" as UC8
+    usecase "Eliminar post" as UC9
+    usecase "Gestionar categorías" as UC10
+    usecase "Moderar comentarios" as UC11
+    usecase "Ver estadísticas" as UC12
+}
+
+' Relaciones Anónimo
+Anonimo --> UC1
+Anonimo --> UC2
+Anonimo --> UC3
+Anonimo --> UC4
+Anonimo --> UC5
+Anonimo --> UC6
+
+' Relaciones Usuario
+Usuario --> UC1
+Usuario --> UC2
+Usuario --> UC3
+Usuario --> UC4
+Usuario --> UC5
+Usuario --> UC7
+Usuario --> UC8
+
+' Relaciones Admin (hereda de Usuario)
+Admin --|> Usuario
+Admin --> UC9
+Admin --> UC10
+Admin --> UC11
+Admin --> UC12
+
+' Extensiones e Inclusiones
+UC2 ..> UC5 : <<include>>
+UC7 ..> UC10 : <<extend>>
+
+note right of UC5
+  Los usuarios anónimos pueden
+  comentar proporcionando
+  nombre y email
+end note
+
+note right of Admin
+  El administrador tiene acceso
+  completo a través del
+  panel de Django Admin
+end note
+
+@enduml

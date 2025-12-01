@@ -1,0 +1,16 @@
+Rúbrica General Proyecto Django 
+Evalúa el desarrollo de un proyecto Django según indicaciones (35 puntos)
+
+-Creación del proyecto 
+    Configuración inicial y estructura del proyecto. — 10 puntos 
+
+- Modelado
+    Diseño general de modelos y relaciones. — 10 puntos
+
+- Despliegue
+    Publicación y configuración en entorno de producción. — 10 puntos
+
+- Pruebas
+    Ejecución y verificación general del funcionamiento. — 5 puntos
+
+Total: 35 puntos

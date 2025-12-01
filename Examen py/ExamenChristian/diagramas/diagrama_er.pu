@@ -1,0 +1,92 @@
+@startuml Diagrama Entidad-Relación - Blog
+
+' Configuración
+skinparam entity {
+    BackgroundColor LightYellow
+    BorderColor Black
+}
+
+skinparam class {
+    BackgroundColor LightGreen
+    BorderColor Black
+}
+
+' Entidades
+entity "User\n(Django Auth)" as User {
+    * id: INTEGER <<PK>>
+    --
+    username: VARCHAR(150)
+    email: VARCHAR(254)
+    password: VARCHAR(128)
+    first_name: VARCHAR(150)
+    last_name: VARCHAR(150)
+}
+
+entity Categoria {
+    * id: INTEGER <<PK>>
+    --
+    * nombre: VARCHAR(100) <<UNIQUE>>
+    descripcion: TEXT
+    * slug: VARCHAR(100) <<UNIQUE>>
+    creado: DATETIME
+}
+
+entity Post {
+    * id: INTEGER <<PK>>
+    --
+    * titulo: VARCHAR(200)
+    * slug: VARCHAR(200) <<UNIQUE>>
+    * autor_id: INTEGER <<FK>>
+    * contenido: TEXT
+    extracto: VARCHAR(300)
+    imagen: VARCHAR(100)
+    estado: VARCHAR(10)
+    destacado: BOOLEAN
+    visitas: INTEGER
+    creado: DATETIME
+    actualizado: DATETIME
+    publicado: DATETIME
+}
+
+entity Comentario {
+    * id: INTEGER <<PK>>
+    --
+    * post_id: INTEGER <<FK>>
+    autor_id: INTEGER <<FK>>
+    nombre: VARCHAR(100)
+    email: VARCHAR(254)
+    * contenido: TEXT
+    activo: BOOLEAN
+    creado: DATETIME
+}
+
+entity "Post_Categoria\n(Tabla intermedia)" as PostCategoria {
+    * id: INTEGER <<PK>>
+    --
+    * post_id: INTEGER <<FK>>
+    * categoria_id: INTEGER <<FK>>
+}
+
+' Relaciones
+User ||--o{ Post : "crea"
+User ||--o{ Comentario : "escribe"
+Post ||--o{ Comentario : "tiene"
+Post ||--o{ PostCategoria : ""
+Categoria ||--o{ PostCategoria : ""
+
+note right of Post
+  **Índices:**
+  - INDEX en publicado (desc)
+  - INDEX en slug
+  
+  **Estados:**
+  borrador | publicado | archivado
+end note
+
+note bottom of PostCategoria
+  Relación Many-to-Many
+  Un Post puede tener varias Categorías
+  Una Categoría puede tener varios Posts
+end note
+
+@enduml

@@ -1,0 +1,59 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ categoria.nombre }} - Mi Blog{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h1 class="card-title">
+                    <i class="bi bi-tag"></i> {{ categoria.nombre }}
+                </h1>
+                {% if categoria.descripcion %}
+                <p class="card-text text-muted">{{ categoria.descripcion }}</p>
+                {% endif %}
+                <span class="badge bg-primary">{{ posts.count }} posts</span>
+            </div>
+        </div>
+        
+        <h3 class="mb-3">Posts en esta categoría</h3>
+        
+        {% if posts %}
+        <div class="row">
+            {% for post in posts %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 post-card">
+                    {% if post.imagen %}
+                    <img src="{{ post.imagen.url }}" class="card-img-top" alt="{{ post.titulo }}" style="max-height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ post.titulo }}</h5>
+                        <p class="card-text text-muted">
+                            {{ post.extracto|default:post.contenido|truncatewords:15 }}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar"></i> {{ post.publicado|date:"d/m/Y" }}
+                            </small>
+                            <a href="{% url 'blog:post_detail' post.slug %}" class="btn btn-sm btn-primary">
+                                Leer más
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No hay posts en esta categoría todavía.
+        </div>
+        {% endif %}
+        
+        <a href="{% url 'blog:categoria_list' %}" class="btn btn-secondary mt-3">
+            <i class="bi bi-arrow-left"></i> Volver a categorías
+        </a>
+    </div>
+</div>
+{% endblock %}

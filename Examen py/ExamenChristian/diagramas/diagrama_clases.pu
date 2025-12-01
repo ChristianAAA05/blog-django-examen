@@ -1,0 +1,81 @@
+@startuml Diagrama de Clases - Blog
+
+' Configuración
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor LightBlue
+    BorderColor Black
+    ArrowColor Black
+}
+
+' Clase User (Django built-in)
+class User {
+    +username: CharField
+    +email: EmailField
+    +password: CharField
+    +first_name: CharField
+    +last_name: CharField
+    --
+    +save()
+    +delete()
+}
+
+' Clase Categoria
+class Categoria {
+    +nombre: CharField(100) {unique}
+    +descripcion: TextField
+    +slug: SlugField(100) {unique}
+    +creado: DateTimeField
+    --
+    +__str__(): str
+}
+
+' Clase Post
+class Post {
+    +titulo: CharField(200)
+    +slug: SlugField(200) {unique}
+    +contenido: TextField
+    +extracto: TextField(300)
+    +imagen: ImageField
+    +estado: CharField(10)
+    +destacado: BooleanField
+    +visitas: PositiveIntegerField
+    +creado: DateTimeField
+    +actualizado: DateTimeField
+    +publicado: DateTimeField
+    --
+    +__str__(): str
+    +get_comentarios_count(): int
+}
+
+' Clase Comentario
+class Comentario {
+    +nombre: CharField(100)
+    +email: EmailField
+    +contenido: TextField
+    +activo: BooleanField
+    +creado: DateTimeField
+    --
+    +__str__(): str
+}
+
+' Relaciones
+User "1" -- "0..*" Post : autor >
+User "1" -- "0..*" Comentario : autor >
+Post "0..*" -- "0..*" Categoria : categorias
+Post "1" -- "0..*" Comentario : post <
+
+note right of Post
+  **Estados posibles:**
+  - borrador
+  - publicado
+  - archivado
+end note
+
+note right of Comentario
+  El autor puede ser:
+  - Un User registrado
+  - Anónimo (nombre + email)
+end note
+
+@enduml

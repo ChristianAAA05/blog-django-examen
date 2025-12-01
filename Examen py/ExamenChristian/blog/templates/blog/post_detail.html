@@ -1,0 +1,112 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ post.titulo }} - Mi Blog{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <article class="card mb-4">
+            {% if post.imagen %}
+            <img src="{{ post.imagen.url }}" class="card-img-top" alt="{{ post.titulo }}">
+            {% endif %}
+            
+            <div class="card-body">
+                <h1 class="card-title">{{ post.titulo }}</h1>
+                
+                <div class="mb-3">
+                    {% for categoria in post.categorias.all %}
+                    <a href="{% url 'blog:categoria_detail' categoria.slug %}" class="badge bg-info text-decoration-none">
+                        {{ categoria.nombre }}
+                    </a>
+                    {% endfor %}
+                    {% if post.destacado %}
+                    <span class="badge bg-warning">
+                        <i class="bi bi-star-fill"></i> Destacado
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <div class="text-muted mb-3">
+                    <i class="bi bi-person"></i> Por <strong>{{ post.autor.username }}</strong>
+                    <span class="ms-3"><i class="bi bi-calendar"></i> {{ post.publicado|date:"d/m/Y H:i" }}</span>
+                    <span class="ms-3"><i class="bi bi-eye"></i> {{ post.visitas }} visitas</span>
+                </div>
+                
+                <hr>
+                
+                <div class="post-content">
+                    {{ post.contenido|linebreaks }}
+                </div>
+                
+                {% if user.is_authenticated %}
+                <hr>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'blog:post_update' post.slug %}" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                    <a href="{% url 'blog:post_delete' post.slug %}" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Eliminar
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        
+        <!-- Comentarios -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-chat-dots"></i> 
+                    Comentarios ({{ comentarios.count }})
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Formulario de comentario -->
+                <form method="post" action="{% url 'blog:comentario_create' post.slug %}" class="mb-4">
+                    {% csrf_token %}
+                    <h6>Deja tu comentario</h6>
+                    {% if not user.is_authenticated %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.nombre }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.email }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {{ form.contenido }}
+                    <button type="submit" class="btn btn-primary mt-2">
+                        <i class="bi bi-send"></i> Enviar comentario
+                    </button>
+                </form>
+                
+                <hr>
+                
+                <!-- Lista de comentarios -->
+                {% if comentarios %}
+                    {% for comentario in comentarios %}
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>
+                                    {% if comentario.autor %}
+                                        <i class="bi bi-person-circle"></i> {{ comentario.autor.username }}
+                                    {% else %}
+                                        <i class="bi bi-person"></i> {{ comentario.nombre }}
+                                    {% endif %}
+                                </strong>
+                                <small class="text-muted ms-2">{{ comentario.creado|date:"d/m/Y H:i" }}</small>
+                            </div>
+                        </div>
+                        <p class="mt-2 mb-0">{{ comentario.contenido }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No hay comentarios aún. ¡Sé el primero en comentar!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

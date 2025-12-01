@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: blog-django-examen
+    env: python
+    region: oregon
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: False
+      - key: ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: blog-django-db
+          property: connectionString
+
+databases:
+  - name: blog-django-db
+    region: oregon
+    plan: free
+    databaseName: blog_django
+    user: blog_user
